@@ -1,0 +1,49 @@
+# Frozen analysis parameters for Paper 1 (spatial-morphometry-reliability)
+version: "1.0.0"
+
+phenotype:
+  field_metric: IQR_k(ln(nuclear_area_um2))
+  patient_summary: median_j(field_metric_ij)
+  missing_rule: zero_nucleus_fields_only
+
+sampling:
+  fields_per_slide_target: 256
+  min_valid_fields_strict: 255
+  field_size_um: [112, 112]
+  selection_rule: maximin_farthest_point_within_tissue
+  split_half_budget: 128
+  equal_budget_region_half: 64
+  pc1_sign_convention: max_abs_loading_positive
+
+resampling:
+  random_split_repeats: 10
+  equal_budget_repeats: 100
+  cross_slide_repeats: 100
+  held_out_repeats: 100
+  held_out_inner_random_repeats: 10
+  bootstrap_split_half: 2000
+  bootstrap_cross_slide: 5000
+  bootstrap_held_out: 2000
+  distance_permutations: 999
+  within_island_min_positions: 10
+  default_seed: 20261220
+  module_seeds:
+    split_half: 20261220
+    distance: 20261218
+    cross_slide_cptac: 20261217
+    cross_slide_tcga: 20261217
+
+distance_bands:
+  n_bands: 5
+  quantiles: [0.2, 0.4, 0.6, 0.8]
+  descriptive_curve_rule: np.digitize_right_true  # band 5 strictly > q80
+  primary_contrast_near: d_le_q20
+  primary_contrast_far: d_ge_q80
+  permutation_rule: filter_invalid_before_permuting_valid_coordinates
+
+cross_slide:
+  w_definition: mean_of_within_slide_random_half_abs_diff
+  s_definition: mean_of_within_slide_pc1_half_abs_diff
+  b_definition: mean_of_four_cross_slide_half_combinations
+  trimmed_mean_fraction: 0.10
+  seed_mode: simple  # or frozen_seed_seq for exact SeedSequence replay
